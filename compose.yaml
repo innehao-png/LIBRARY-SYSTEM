@@ -1,0 +1,58 @@
+services:
+  laravel-service:
+    container_name: backend-container
+    build:
+      context: .
+      dockerfile: DOCKER/LARAVEL/Dockerfile
+    working_dir: /var/www/html
+    volumes:
+      - ./BACKEND:/var/www/html
+      - ./DOCKER/LARAVEL/entrypoint.development.sh:/usr/local/bin/entrypoint.development.sh
+    ports:
+      - "8300:8000"
+    depends_on:
+      - mysql-service
+    command: ["bash", "/usr/local/bin/entrypoint.development.sh"]
+
+  vuejs-service:
+    container_name: frontend-container
+    build:
+      context: .
+      dockerfile: DOCKER/VUE/Dockerfile
+    working_dir: /app
+    volumes:
+      - ./FRONTEND:/app
+      - ./DOCKER/VUE/entrypoint.development.sh:/usr/local/bin/entrypoint.development.sh
+    ports:
+      - "5373:5173"
+    depends_on:
+      - laravel-service
+    command: ["sh", "/usr/local/bin/entrypoint.development.sh"]
+
+  mysql-service:
+    image: mysql:8.0
+    container_name: mysql-container
+    environment:
+      MYSQL_DATABASE: library_system
+      MYSQL_USER: library_user
+      MYSQL_PASSWORD: library_password
+      MYSQL_ROOT_PASSWORD: root
+      TZ: UTC
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  phpmyadmin:
+    image: phpmyadmin:5.2.2
+    container_name: phpmyadmin-container
+    depends_on:
+      - mysql-service
+    environment:
+      UPLOAD_LIMIT: 50M
+      PMA_HOST: mysql-service
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "9300:80"
+volumes:
+  mysql_data:
