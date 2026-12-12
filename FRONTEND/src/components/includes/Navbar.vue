@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { useUserStore } from '@/stores/user'
 import khmerFlag from '@/assets/images/khmer.png'
 import ukFlag from '@/assets/images/united-kingdom.png'
 
@@ -15,11 +16,11 @@ const props = defineProps({
   },
   userName: {
     type: String,
-    default: 'Leav Rachna',
+    default: '',
   },
   userRole: {
     type: String,
-    default: 'បណ្ណារក្ស',
+    default: '',
   },
   userAvatar: {
     type: String,
@@ -30,7 +31,13 @@ const props = defineProps({
 const emit = defineEmits(['toggle-sidebar', 'change-language', 'toggle-theme', 'open-pending-books', 'open-notifications'])
 
 const route = useRoute()
+const userStore = useUserStore()
 const pageTitle = computed(() => props.title || route.meta?.title || 'ផ្ទាំងគ្រប់គ្រង Admin')
+const displayName = computed(() => props.userName || userStore.name || 'Leav Rachna')
+const displayRole = computed(() => props.userRole || userStore.role || 'បណ្ណារក្ស')
+const displayAvatar = computed(
+  () => props.userAvatar || userStore.profile_thumbnail || userStore.profile_image || ''
+)
 
 const fontScale = ref(100)
 const isDark = ref(false)
@@ -198,17 +205,17 @@ const setLanguage = (lang) => {
           class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-slate-100"
         >
           <img
-            v-if="props.userAvatar"
-            :src="props.userAvatar"
-            :alt="props.userName"
+            v-if="displayAvatar"
+            :src="displayAvatar"
+            :alt="displayName"
             class="h-full w-full object-cover"
           />
           <i v-else class="fa-solid fa-user text-[14px] text-slate-500"></i>
         </div>
 
         <div class="hidden sm:flex flex-col leading-tight">
-          <span class="text-[12.5px] font-bold text-slate-900">{{ props.userName }}</span>
-          <span class="mt-0.5 text-[11px] text-slate-500">{{ props.userRole }}</span>
+          <span class="text-[12.5px] font-bold text-slate-900">{{ displayName }}</span>
+          <span class="mt-0.5 text-[11px] text-slate-500">{{ displayRole }}</span>
         </div>
       </div>
     </div>

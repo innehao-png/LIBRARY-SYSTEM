@@ -1,7 +1,9 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useUserStore } from '@/stores/user'
 
-const staffName = ref('Leav Rachna')
+const userStore = useUserStore()
+const staffName = computed(() => userStore.name || 'Leav Rachna')
 
 const overviewStats = ref([
   {

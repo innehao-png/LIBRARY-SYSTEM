@@ -1,24 +1,74 @@
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import libraryLogo from '@/assets/images/library-Logo-white-background.webp'
+import { apiSignIn } from '@/functions/api/auth'
+import { useUserStore } from '@/stores/user'
+import { LoadingModal, MessageModal, CloseModal } from '@/functions/swal'
 
-const username = ref('')
+const router = useRouter()
+const userStore = useUserStore()
+
+const name = ref('')
 const password = ref('')
 const showPassword = ref(false)
 const isSubmitting = ref(false)
 const errorMessage = ref('')
+const fieldErrors = ref({
+  name: '',
+  password: '',
+})
 
 const handleSubmit = async () => {
   errorMessage.value = ''
+  fieldErrors.value = { name: '', password: '' }
 
-  if (!username.value.trim() || !password.value) {
-    errorMessage.value = 'សូមបញ្ចូលឈ្មោះអ្នកប្រើប្រាស់ និងពាក្យសម្ងាត់។'
+  if (!name.value.trim()) {
+    fieldErrors.value.name = 'សូមបញ្ចូលឈ្មោះអ្នកប្រើប្រាស់។'
+  }
+  if (!password.value) {
+    fieldErrors.value.password = 'សូមបញ្ចូលពាក្យសម្ងាត់។'
+  }
+  if (fieldErrors.value.name || fieldErrors.value.password) {
     return
   }
 
   isSubmitting.value = true
+  LoadingModal('កំពុងចូលប្រើប្រាស់...')
+
   try {
-    // TODO: Connect to backend authentication endpoint
+    const { data } = await apiSignIn({
+      name: name.value.trim(),
+      password: password.value,
+    })
+
+    userStore.setState(data.user)
+    userStore.setSanctumToken(data.token)
+
+    CloseModal()
+    await MessageModal(
+      {
+        icon: 'success',
+        title: 'ចូលប្រើប្រាស់បានជោគជ័យ',
+        text: data.message || 'សូមស្វាគមន៍មកកាន់ប្រព័ន្ធបណ្ណាល័យ។',
+        timer: 1200,
+      },
+      () => router.replace({ name: 'dashboard' })
+    )
+  } catch (error) {
+    CloseModal()
+
+    if (error.response?.status === 422 && error.response.data?.errors) {
+      const errors = error.response.data.errors
+      fieldErrors.value.name = errors.name?.[0] ?? ''
+      fieldErrors.value.password = errors.password?.[0] ?? ''
+      errorMessage.value =
+        error.response.data.message || 'ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។'
+    } else if (error.response?.data?.message) {
+      errorMessage.value = error.response.data.message
+    } else {
+      errorMessage.value = 'មិនអាចភ្ជាប់ទៅកាន់ម៉ាស៊ីនមេបានទេ។ សូមព្យាយាមម្ដងទៀត។'
+    }
   } finally {
     isSubmitting.value = false
   }
@@ -61,9 +111,10 @@ const handleSubmit = async () => {
       <div
         v-if="errorMessage"
         role="alert"
-        class="mt-5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
+        class="mt-5 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"
       >
-        {{ errorMessage }}
+        <i class="fa-solid fa-circle-exclamation mt-0.5 shrink-0"></i>
+        <span>{{ errorMessage }}</span>
       </div>
 
       <!-- Login Form -->
@@ -77,32 +128,29 @@ const handleSubmit = async () => {
             ឈ្មោះអ្នកប្រើប្រាស់
           </label>
           <div
-            class="flex items-center rounded-xl border border-slate-200/90 bg-[#edf2fa] px-3.5 transition-all focus-within:border-[#3b82f6] focus-within:ring-2 focus-within:ring-[#3b82f6]/25"
+            :class="[
+              'flex items-center rounded-xl border bg-[#edf2fa] px-3.5 transition-all focus-within:ring-2',
+              fieldErrors.name
+                ? 'border-red-400 focus-within:border-red-500 focus-within:ring-red-500/20'
+                : 'border-slate-200/90 focus-within:border-[#3b82f6] focus-within:ring-[#3b82f6]/25',
+            ]"
           >
-            <svg
-              class="h-4 w-4 shrink-0 text-slate-400"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
+            <i class="fa-regular fa-user text-sm text-slate-400 shrink-0"></i>
             <input
               id="username"
-              v-model="username"
+              v-model="name"
               type="text"
-              name="username"
+              name="name"
               autocomplete="username"
               placeholder="បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់"
               required
               class="h-11 w-full bg-transparent pl-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+              @input="fieldErrors.name = ''"
             />
           </div>
+          <p v-if="fieldErrors.name" class="mt-1 text-[11.5px] text-red-600">
+            {{ fieldErrors.name }}
+          </p>
         </div>
 
         <!-- Password Field -->
@@ -114,21 +162,14 @@ const handleSubmit = async () => {
             ពាក្យសម្ងាត់
           </label>
           <div
-            class="flex items-center rounded-xl border border-slate-200/90 bg-[#edf2fa] px-3.5 transition-all focus-within:border-[#3b82f6] focus-within:ring-2 focus-within:ring-[#3b82f6]/25"
+            :class="[
+              'flex items-center rounded-xl border bg-[#edf2fa] px-3.5 transition-all focus-within:ring-2',
+              fieldErrors.password
+                ? 'border-red-400 focus-within:border-red-500 focus-within:ring-red-500/20'
+                : 'border-slate-200/90 focus-within:border-[#3b82f6] focus-within:ring-[#3b82f6]/25',
+            ]"
           >
-            <svg
-              class="h-4 w-4 shrink-0 text-slate-400"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="4" y="11" width="16" height="10" rx="2" />
-              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-            </svg>
+            <i class="fa-solid fa-lock text-sm text-slate-400 shrink-0"></i>
             <input
               id="password"
               v-model="password"
@@ -138,6 +179,7 @@ const handleSubmit = async () => {
               placeholder="••••••••"
               required
               class="h-11 w-full bg-transparent pl-2.5 pr-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
+              @input="fieldErrors.password = ''"
             />
             <button
               type="button"
@@ -147,6 +189,9 @@ const handleSubmit = async () => {
               {{ showPassword ? 'លាក់' : 'បង្ហាញ' }}
             </button>
           </div>
+          <p v-if="fieldErrors.password" class="mt-1 text-[11.5px] text-red-600">
+            {{ fieldErrors.password }}
+          </p>
         </div>
 
         <!-- Submit Button -->
@@ -162,19 +207,7 @@ const handleSubmit = async () => {
       <!-- Footer Info -->
       <div class="mt-5 text-center">
         <p class="inline-flex items-center justify-center gap-1.5 text-[11.5px] text-slate-500">
-          <svg
-            class="h-3.5 w-3.5 shrink-0 text-slate-400"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-            <path d="m9 12 2 2 4-4" />
-          </svg>
+          <i class="fa-solid fa-shield-halved text-xs text-slate-400 shrink-0"></i>
           <span>ការចូលប្រើប្រាស់មានសុវត្ថិភាពសម្រាប់មន្ត្រី</span>
         </p>
 

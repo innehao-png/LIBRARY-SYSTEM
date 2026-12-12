@@ -24,40 +24,41 @@ const router = createRouter({
     },
     {
       path: "/npic-library",
-      alias: "/check-in",
+      alias: ["/check-in", "/public"],
       name: "public.checkin",
       component: CheckInOut,
-      meta: { guarded: false, title: "ប្រព័ន្ធគ្រប់គ្រងចូល / ចេញបណ្ណាល័យ" },
+      meta: { title: "ប្រព័ន្ធគ្រប់គ្រងចូល / ចេញបណ្ណាល័យ" },
     },
     {
       path: "/admin",
       name: "main.layout",
       component: MainLayout,
       redirect: { name: "dashboard" },
+      meta: { guarded: true },
       children: [
         {
           path: "dashboard",
           name: "dashboard",
           component: Dashboard,
-          meta: { title: "ផ្ទាំងគ្រប់គ្រង Admin" },
+          meta: { guarded: true, title: "ផ្ទាំងគ្រប់គ្រង Admin" },
         },
         {
           path: "members",
           name: "members",
           component: Member,
-          meta: { title: "សមាជិក" },
+          meta: { guarded: true, title: "សមាជិក" },
         },
         {
           path: "circulation",
           name: "circulation",
           component: Circulation,
-          meta: { title: "ខ្ចី / សងសៀវភៅ" },
+          meta: { guarded: true, title: "ខ្ចី / សងសៀវភៅ" },
         },
         {
           path: "reports/attendance",
           name: "reports.attendance",
           component: Attendance,
-          meta: { title: "Library Visits & Student / Staff Statistics" },
+          meta: { guarded: true, title: "Library Visits & Student / Staff Statistics" },
         },
       ]
     },
