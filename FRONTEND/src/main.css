@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@layer base {
+    body {
+        font-family: 'Kantumruy Pro', 'Noto Sans Khmer', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+}
+
+@layer base {
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    html {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+}
