@@ -5,6 +5,7 @@ import Dashboard from '@/components/pages/Dashboard.vue'
 import Member from '@/components/pages/members/Member.vue'
 import Circulation from '@/components/pages/items/Circulation.vue'
 import Attendance from '@/components/pages/reports/Attendance.vue'
+import CheckInOut from '@/components/pages/public/CheckInOut.vue'
 import { createRouter, createWebHistory } from 'vue-router'
 
 const router = createRouter({
@@ -14,7 +15,7 @@ const router = createRouter({
       path: "/",
       name: "auth.signin",
       component: Sigin,
-      meta: { guarded: false },
+      meta: { guarded: false, title: "ចូលប្រើប្រាស់ប្រព័ន្ធបណ្ណាល័យ" },
     },
     {
       path: "/signout",
@@ -22,7 +23,14 @@ const router = createRouter({
       component: Sigout,
     },
     {
-      path: "/",
+      path: "/npic-library",
+      alias: "/check-in",
+      name: "public.checkin",
+      component: CheckInOut,
+      meta: { guarded: false, title: "ប្រព័ន្ធគ្រប់គ្រងចូល / ចេញបណ្ណាល័យ" },
+    },
+    {
+      path: "/admin",
       name: "main.layout",
       component: MainLayout,
       redirect: { name: "dashboard" },
@@ -31,29 +39,39 @@ const router = createRouter({
           path: "dashboard",
           name: "dashboard",
           component: Dashboard,
+          meta: { title: "ផ្ទាំងគ្រប់គ្រង Admin" },
         },
         {
           path: "members",
           name: "members",
           component: Member,
+          meta: { title: "សមាជិក" },
         },
         {
           path: "circulation",
           name: "circulation",
           component: Circulation,
+          meta: { title: "ខ្ចី / សងសៀវភៅ" },
         },
         {
           path: "reports/attendance",
           name: "reports.attendance",
           component: Attendance,
+          meta: { title: "Library Visits & Student / Staff Statistics" },
         },
       ]
     },
     {
       path: "/:pathMatch(.*)*",
-      redirect: "/dashboard",
+      redirect: "/admin/dashboard",
     },
   ],
+})
+
+router.afterEach((to) => {
+  if (to.meta?.title) {
+    document.title = `${to.meta.title} - NPIC Library`
+  }
 })
 
 export default router

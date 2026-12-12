@@ -374,7 +374,7 @@ const headerBadgeCount = computed(() => {
         </button>
 
         <RouterLink
-          to="/members/create"
+          to="/admin/members/create"
           class="inline-flex h-9 items-center gap-1.5 rounded-xl bg-white px-4 text-xs font-bold text-slate-800 shadow-xs transition hover:bg-slate-50"
         >
           <i class="fa-solid fa-plus text-[11px] text-[#2b3ba8]"></i>

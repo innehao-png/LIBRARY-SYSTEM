@@ -1,10 +1,13 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import khmerFlag from '@/assets/images/khmer.png'
+import ukFlag from '@/assets/images/united-kingdom.png'
 
 const props = defineProps({
   title: {
     type: String,
-    default: 'ផ្ទាំងគ្រប់គ្រង Admin',
+    default: '',
   },
   pendingBooksCount: {
     type: Number,
@@ -25,6 +28,9 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['toggle-sidebar', 'change-language', 'toggle-theme', 'open-pending-books', 'open-notifications'])
+
+const route = useRoute()
+const pageTitle = computed(() => props.title || route.meta?.title || 'ផ្ទាំងគ្រប់គ្រង Admin')
 
 const fontScale = ref(100)
 const isDark = ref(false)
@@ -72,7 +78,7 @@ const setLanguage = (lang) => {
       </button>
 
       <h1 class="truncate text-[16px] sm:text-[17px] font-bold text-slate-900">
-        {{ props.title }}
+        {{ pageTitle }}
       </h1>
     </div>
 
@@ -132,7 +138,11 @@ const setLanguage = (lang) => {
           ]"
           @click="setLanguage('en')"
         >
-          <i class="fa-solid fa-flag text-[11px] text-blue-700"></i>
+          <img
+            :src="ukFlag"
+            alt="English"
+            class="h-3.5 w-5 shrink-0 rounded-[2px] object-cover"
+          />
           <span>EN</span>
         </button>
 
@@ -146,7 +156,11 @@ const setLanguage = (lang) => {
           ]"
           @click="setLanguage('km')"
         >
-          <i class="fa-solid fa-flag text-[11px] text-red-600"></i>
+          <img
+            :src="khmerFlag"
+            alt="ខ្មែរ"
+            class="h-3.5 w-5 shrink-0 rounded-[2px] object-cover"
+          />
           <span>ខ្មែរ</span>
         </button>
       </div>

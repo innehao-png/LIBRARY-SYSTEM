@@ -43,37 +43,37 @@ const quickTasks = ref([
     key: 'circulation',
     label: 'ការខ្ចី និងសងសៀវភៅ',
     icon: 'fa-solid fa-book-bookmark',
-    to: '/circulation',
+    to: '/admin/circulation',
   },
   {
     key: 'members',
     label: 'គ្រប់គ្រងសមាជិក',
     icon: 'fa-solid fa-users',
-    to: '/members',
+    to: '/admin/members',
   },
   {
     key: 'books',
     label: 'បញ្ជីសៀវភៅ',
     icon: 'fa-solid fa-book',
-    to: '/books',
+    to: '/admin/books',
   },
   {
     key: 'active-loans',
     label: 'សៀវភៅកំពុងខ្ចី',
     icon: 'fa-regular fa-clock',
-    to: '/circulation/active',
+    to: '/admin/circulation/active',
   },
   {
     key: 'reports',
     label: 'របាយការណ៍បណ្ណាល័យ',
     icon: 'fa-solid fa-chart-line',
-    to: '/reports',
+    to: '/admin/reports/attendance',
   },
   {
     key: 'settings',
     label: 'ការកំណត់បណ្ណាល័យ',
     icon: 'fa-solid fa-gear',
-    to: '/settings',
+    to: '/admin/settings',
   },
 ])
 
